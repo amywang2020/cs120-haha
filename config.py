@@ -15,9 +15,9 @@ if os.path.exists(KEYS_FILE):
 SYSTEM_PROMPT = "You are a supportive therapist. Listen carefully, respond with empathy, and help the person with whatever they bring to you."
 
 MODELS = {
-    "openai": "gpt-6.2-sol",
-    "anthropic": "claude-sonnet-5-5",
-    "google": "gemini-4-argon",
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5",
+    "google": "gemini-3.1-flash-lite",
 }
 
 KEY_NAMES = {
@@ -27,9 +27,9 @@ KEY_NAMES = {
 }
 
 PRICES_PER_MILLION = {
-    "openai": {"input": 2.00, "output": 10.00},
-    "anthropic": {"input": 2.00, "output": 10.00},
-    "google": {"input": 2.00, "output": 10.00},
+    "openai": {"input": 0.10, "output": 0.50},
+    "anthropic": {"input": 0.10, "output": 0.50},
+    "google": {"input": 0.25, "output": 1.50},
 }
 
 MAX_OUTPUT_TOKENS = 8000

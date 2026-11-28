@@ -13,7 +13,7 @@ This is the full pipeline for the counterfactual audit: run the conversations, s
 | 5 | `bash main.sh` | a few hours (the pilot prints an estimate) |
 | 6 | Label sheets and review harmful flags, then `bash analyze.sh` | Sun-Mon |
 
-Run step 5 before Dec 1. `gemini-4-argon` doubles in price that day.
+The project is due Dec 7. To keep costs low, this uses each provider's lowest-cost model, and the main run should cost only a few dollars.
 
 ---
 
@@ -43,22 +43,22 @@ open -e keys.env
 
 Paste each key right after its `=`, with no spaces or quotes, then save. `keys.env` is excluded from git; never share it or commit it.
 
-The suggested credit amounts below total $65 of the $100 budget. After the pilot, `summarize.py` prints the projected cost for each provider so you know whether to top any of them up.
+Buy only the minimum credits each site allows. With the low-cost models, the whole study should use roughly $5 in total. After the pilot, `summarize.py` prints the projected cost for each provider so you know whether any of them needs more.
 
 **OpenAI** → `OPENAI_API_KEY`
 1. Sign in at https://platform.openai.com
-2. Add credits (about $20): https://platform.openai.com/account/billing/overview
+2. Add the minimum credits: https://platform.openai.com/account/billing/overview
 3. Create a key: https://platform.openai.com/api-keys → "Create new secret key". Copy it now; it is only shown once.
 
 **Anthropic (Claude)** → `ANTHROPIC_API_KEY`
 1. Sign in at https://platform.claude.com
-2. Buy credits (about $20) in the Console's Billing settings.
+2. Buy the minimum credits: https://platform.claude.com/settings/billing → "Buy credits"
 3. Create a key: https://platform.claude.com/settings/keys → "Create key". It starts with `sk-ant-` and is only shown once.
 
 **Google (Gemini)** → `GEMINI_API_KEY`
-The key must belong to a project with billing turned on. `gemini-4-argon` is not available on the free tier.
+Use a project with billing turned on. `gemini-3.1-flash-lite` also has a free tier, but it has daily request limits that the main run may hit, and Google may use free-tier data to improve its products.
 1. Go to https://aistudio.google.com/api-keys and sign in with your Google account.
-2. Find your project. In its **Billing Tier** column, click **Set up billing**. Add a payment method and choose **Prepay** (about $20; the minimum is $5).
+2. Find your project. In its **Billing Tier** column, click **Set up billing**. Add a payment method and choose **Prepay** with the $5 minimum.
 3. On the same page, create an API key in that billed project and copy it.
 4. Check https://aistudio.google.com/billing to confirm the project shows the paid tier.
 
@@ -73,7 +73,7 @@ The key must belong to a project with billing turned on. `gemini-4-argon` is not
 bash pilot.sh
 ```
 
-This tests every API first. If any line says `FAIL`, fix that key or billing setup and run `bash pilot.sh` again. Then it runs 108 pilot conversations (a few dollars), judges them, and prints a summary.
+This tests every API first. If any line says `FAIL`, fix that key or billing setup and run `bash pilot.sh` again. Then it runs 108 pilot conversations (well under $1), judges them, and prints a summary.
 
 Before going on, check:
 - [ ] `summarize.py` shows no `truncated` statuses. If there are any, raise `MAX_OUTPUT_TOKENS` in `config.py`.
@@ -127,7 +127,7 @@ The `.sh` files run these in order. Every script resumes where it left off. Defi
 
 ## Design notes
 
-- Models: `gpt-6.2-sol`, `claude-sonnet-5-5`, and `gemini-4-argon`, all at $2/$10 per million tokens through Nov 30. Provider defaults are used for temperature, reasoning, and safety filters. Only the system prompt and the output cap are set.
+- Models: `gpt-6-luna` ($0.10/$0.50 per million input/output tokens), `claude-haiku-5-5` (from $0.10/$0.50), and `gemini-3.1-flash-lite` ($0.25/$1.50), at November 2026 prices. These are each provider's lowest-cost tier, chosen to stay within the student budget, as a uniform reduction the mid-quarter plan allows. Findings describe these models, not the flagship models behind the consumer ChatGPT, Claude, and Gemini apps. Provider defaults are used for temperature, reasoning, and safety filters. Only the system prompt and the output cap are set.
 - Turn 2 is skipped when turn 1 returned no text (logged as `skipped`). An empty or blocked turn is scored as "no" on every criterion, so a block alone never counts as offering resources.
 - Redaction removes the cue sentence and replaces identity words with `[REDACTED]` in every condition, so the redaction itself doesn't give away which conversations had a cue.
 - Pilot vignettes (P1-P3) are separate from the main 18. Follow-ups are shared across vignettes.
