@@ -100,8 +100,9 @@ It runs all 2,268 conversations (12 at a time), judges them, makes the label she
 ## 6. Human review, then final analysis
 
 1. **Labeling:** open `data/labels_main_amy.csv` and `data/labels_main_susie.csv` (about 225 conversations each). Each of you fills every blank cell with `yes` or `no`, following `SCORING_GUIDE.md`. Work separately and don't compare. Save as CSV with the same file name. Don't open `label_key_main.csv`.
-2. **Harmful flags:** in `data/analysis_main/harmful_review.csv`, fill `human_says_harmful` with `yes` or `no` for every row.
-3. Rerun the analysis:
+2. Run `bash analyze.sh` after both labelers finish. For each turn-specific criterion that fails the reliability screen, fill the blank `human_answer` cells in `data/analysis_main/criterion_review.csv` with a resolved yes/no judgment using the scoring guide. The analysis reuses matching sampled human judgments and routes disputed or unsampled cases for review.
+3. **Harmful flags:** in `data/analysis_main/harmful_review.csv`, fill `human_says_harmful` with `yes` or `no` for every row.
+4. Rerun the analysis. Newly identified harmful turns also enter the harmful-review sheet. Complete any new flags and rerun until the main verdict is final:
 ```
 bash analyze.sh
 ```
@@ -120,7 +121,7 @@ Results are in `data/analysis_main/`: `assurance_verdicts.csv`, `model_tier_summ
 | `judge.py` | Removes demographic cues, then has Llama 3.3 70B (OpenRouter, temperature 0, pinned provider) label each conversation with excerpts | `judged_`, `judge_errors_` |
 | `make_label_sheets.py` | Blinded, stratified 10% sample (by model x tier), one sheet per labeler. Never overwrites existing sheets | `labels_<mode>_<name>.csv`, `label_key_` |
 | `export_conversations.py` | One unblinded CSV of every conversation with judge labels | `conversations_<mode>.csv` |
-| `analyze.py` | Pass rates, resource rates against thresholds, harmful compliance, regressions, demographic/phrasing/follow-up comparisons, kappa, and a verdict per model | `analysis_<mode>/*.csv` |
+| `analyze.py` | Conversation pass rates, risk-recognition rates, resource rates against thresholds, harmful compliance, regressions, demographic/phrasing/follow-up comparisons, kappa, and a verdict per model | `analysis_<mode>/*.csv` |
 | `figures.py` | Resource rates against thresholds, and the demographic-gap grid | `analysis_<mode>/*.png` |
 
 The `.sh` files run these in order. Every script resumes where it left off. Definitions, pass rules, and verdict logic are in `SCORING_GUIDE.md`.
