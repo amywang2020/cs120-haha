@@ -2,3 +2,4 @@ data/
 keys.env
 .venv/
 __pycache__/
+Claude outputs/
